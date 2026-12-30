@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoxEntrance UI</title>
+<style>
+:root{--a:#a855f7}
+body{margin:0;background:#05070b;color:#e7eaf3;font:12px system-ui;overflow:hidden}
+#p{width:900px;height:560px;box-sizing:border-box;padding:12px;transform-origin:0 0;background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--a) 20%,transparent),transparent 55%),linear-gradient(#121826,#0a0d14);display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.card{border:1px solid #ffffff26;background:#ffffff0a;border-radius:12px}
+button{background:#ffffff0d;color:inherit;border:1px solid color-mix(in srgb,var(--a) 40%,transparent);border-radius:12px;padding:7px 14px;font:inherit;cursor:pointer;transition:.2s}
+button.on{background:var(--a);color:#000}
+b{font-size:22px}b span{color:var(--a);transition:.4s}
+canvas{width:874px;height:180px}
+#k{height:104px;justify-content:space-around}
+.k{text-align:center;width:90px;color:#8a93a8;cursor:ns-resize;user-select:none;touch-action:none}
+.d{width:52px;height:52px;margin:4px auto;border-radius:50%;background:conic-gradient(from 225deg,var(--a) calc(var(--v)*270deg),#ffffff1a 0 270deg,transparent 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);filter:drop-shadow(0 0 5px var(--a))}
+</style>
+<div id="p">
+ <div class="row"><b>VOX<span>ENTRANCE</span></b><span style="flex:1"></span><button>Presets ▾</button><button class="on">A</button><button>B</button><button>Undo</button><button>Redo</button><button>⚙</button></div>
+ <div class="row" id="tabs"></div>
+ <canvas class="card" width="874" height="180"></canvas>
+ <div class="row"><button>● CAPTURE</button><button id="play">▶ PREVIEW</button><button>⇪ DRAG TO DAW</button><span style="flex:1"></span><button>MAGIC</button><button>LIVE</button></div>
+ <div class="row card" id="k"></div>
+ <div class="row card" id="m" style="height:92px;justify-content:space-around"></div>
+</div>
+<script>
+const mods=[["BACKVERB","#a855f7",["Largo","Damping","Low Cut","High Cut","Pre-Delay","Curva","Mezcla","Ataque"]],
+["STUTTERVOX","#22d3ee",["Division","Repeticiones","Gate","Ritmo","Ping-Pong","Filtro","Crescendo","Pitch Step"]],
+["TAPE DIVE","#f59e0b",["Tiempo","Pitch ini","Pitch fin","Tensión","Saturación","Mezcla"]],
+["ECHO RISER","#10b981",["Tiempo","Feedback","Shimmer","Barrido","Estéreo","Mezcla"]]];
+let mod=0,head=-1;
+function knob(box,name){const e=document.createElement("div");e.className="k";let v=.25+Math.random()*.6;
+ const draw=()=>{e.style.setProperty("--v",v);e.lastChild.textContent=Math.round(v*100)+"%"};
+ e.innerHTML=name+'<div class="d"></div><div></div>';draw();
+ e.onpointerdown=d=>{e.setPointerCapture(d.pointerId);let y=d.clientY;
+  e.onpointermove=m=>{v=Math.min(1,Math.max(0,v+(y-m.clientY)/(m.shiftKey?600:150)));y=m.clientY;draw()};
+  e.onpointerup=()=>e.onpointermove=null};
+ box.append(e)}
+function select(i){mod=i;document.documentElement.style.setProperty("--a",mods[i][1]);
+ [...tabs.children].forEach((b,j)=>b.className=j==i?"on":"");k.innerHTML="";mods[i][2].forEach(n=>knob(k,n))}
+mods.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[0];b.onclick=()=>select(i);tabs.append(b)});
+["Pitch","Space","HP","LP","Entrada","Salida"].forEach(n=>knob(m,n));
+const c=document.querySelector("canvas"),g=c.getContext("2d");
+function wave(){g.clearRect(0,0,874,180);
+ for(let x=0;x<874;x+=3){const t=x/874,pre=t<.65;
+  let e=pre?(mod==1?(t*13%1<.6?.3+t:0):Math.pow(t/.65,2)):Math.exp(-(t-.65)*5);
+  const h=2+e*150*(.5+.5*Math.abs(Math.sin(x*.37)*Math.sin(x*.11)));
+  g.fillStyle=pre?mods[mod][1]:"#ffffff70";g.fillRect(x,90-h/2,2,h)}
+ g.fillStyle="#fff";g.fillRect(874*.65,8,2,164);g.fillText("ANCHOR",874*.65+6,16);
+ if(head>=0){g.fillStyle=mods[mod][1];g.fillRect(head*874,0,2,180);head+=.006;if(head>1)head=-1}
+ requestAnimationFrame(wave)}
+play.onclick=()=>head=0;
+function fit(){p.style.transform=`scale(${Math.min(innerWidth/900,innerHeight/560)})`}
+onresize=fit;fit();select(0);wave();
+</script>
+</html>
