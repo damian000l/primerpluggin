@@ -1,0 +1,14 @@
+name: Compilar VoxEntrance
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -E tar xf VoxEntrance.zip
+      - run: cmake -S VoxEntrance -B build -A x64 -DVOX_COPY=OFF
+      - run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoxEntrance-Windows
+          path: build/VoxEntrance_artefacts/Release
